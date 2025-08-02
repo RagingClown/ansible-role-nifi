@@ -1,0 +1,16 @@
+---
+- hosts: all # change to nifi later 
+  become: yes
+  roles:
+    - role: ./  # Use the current directory as the role path
+  vars:
+    # Optional: Override defaults here
+    # nifi_version: "1.14.0"
+    # nifi_config_dirs:
+    #   binaries: /tmp
+    #   install: /opt/nifi/releases
+    #   home: /opt/nifi/releases/current
+    #   external_config: /opt/nifi/config_resources
+    # nifi_properties:
+    #   nifi.web.http.port: 8080
+    #   nifi.web.http.host: 0.0.0.0

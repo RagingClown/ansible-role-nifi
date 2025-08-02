@@ -1,7 +1,46 @@
 ---
+
+- name: Update package cache
+  become: true
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600  # Cache valid for 1 hour
+  when: ansible_os_family == "Debian"
+  tags:
+    - root
+
+- name: Install required packages
+  become: true
+  package:
+    name: 
+      - unzip
+      - python3-lxml  # Required for Ansible xml module
+      - acl
+      - "{{ nifi_java_package }}"  # Java package from defaults
+    state: present
+  tags:
+    - root
+
+- name: Set JAVA_HOME
+  become: true
+  lineinfile:
+    path: /etc/environment
+    line: "JAVA_HOME={{ nifi_java_home }}"
+    regexp: "^JAVA_HOME="
+    create: yes
+
+
+- name: Ensure unzip is installed
+  become: true
+  package:
+    name: unzip
+    state: present
+  tags:
+    - root
+
 - name: Check if NiFi binary exists
   become: yes
-  become_user: "{{ nifi_user }}"
+  # become_user: "{{ nifi_user }}"
   stat:
     path: "{{ nifi_config_dirs.binaries }}/nifi-{{ nifi_version }}-bin.zip"
     get_attributes: no
@@ -14,7 +53,7 @@
 
 - name: Get NiFi binary checksum
   become: yes
-  become_user: "{{ nifi_user }}"
+  # become_user: "{{ nifi_user }}"
   uri:
     url: "{{ download_mirror_uri }}/nifi/{{ nifi_version }}/nifi-{{ nifi_version }}-bin.zip.sha256"
     return_content: true
@@ -26,7 +65,7 @@
 
 - name: Download NiFi binary
   become: yes
-  become_user: "{{ nifi_user }}"
+  # become_user: "{{ nifi_user }}"
   get_url:
     url: "{{ download_mirror_uri }}/nifi/{{ nifi_version }}/nifi-{{ nifi_version }}-bin.zip"
     dest: "{{ nifi_config_dirs.binaries }}/nifi-{{ nifi_version }}-bin.zip"
@@ -64,7 +103,7 @@
 
 - name: Create NiFi symlink
   become: yes
-  become_user: "{{ nifi_user }}"
+  # become_user: "{{ nifi_user }}"
   file:
     src: "nifi-{{ nifi_version }}"
     path: "{{ nifi_config_dirs.home }}"

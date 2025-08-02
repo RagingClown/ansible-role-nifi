@@ -1,4 +1,9 @@
 ---
+# Java settings
+nifi_java_package: openjdk-11-jre-headless  # OpenJDK 11 for Ubuntu/Debian
+nifi_java_home: /usr/lib/jvm/java-11-openjdk-amd64  # Default OpenJDK 11 path on Ubuntu
+
+# NiFi version and download settings
 nifi_version: 1.23.1
 
 download_mirrors:
@@ -28,6 +33,11 @@ nifi_properties:
   nifi.content.repository.directory.default: "{{ nifi_config_dirs.external_config }}/content_repository"
   nifi.provenance.repository.directory.default: "{{ nifi_config_dirs.external_config }}/provenance_repository"
   nifi.security.user.login.identity.provider: single-user-provider
+  nifi.web.https.host: 0.0.0.0 # Not for production tho
+
+
+# Zookeeper configuration
+nifi_zookeeper_cluster: false  # Set to true if you want to enable ZooKeeper clustering
 
 # Specify any property from bootstrap.conf here.
 bootstrap:

@@ -1,0 +1,29 @@
+Vagrant.configure("2") do |config|
+  config.vm.box = "ubuntu/focal64" # Ubuntu 20.04 LTS
+  config.vm.hostname = "nifinode1"
+  config.vm.provider "virtualbox" do |vb|
+    vb.memory = "4096"
+    vb.cpus = 2
+  end
+  config.vm.network "private_network", type: "dhcp"
+  
+  # Port forwarding for NiFi
+  config.vm.network "forwarded_port", guest: 8080, host: 8080  # HTTP
+  config.vm.network "forwarded_port", guest: 8443, host: 8443  # HTTPS
+
+  # Hostmanager plugin configuration
+  if Vagrant.has_plugin?("vagrant-hostmanager")
+    config.hostmanager.enabled = true
+    config.hostmanager.manage_host = true
+    config.hostmanager.ignore_private_ip = false
+    config.hostmanager.include_offline = true
+  end
+
+
+  # Ansible provisioner
+  config.vm.provision "ansible" do |ansible|
+    ansible.playbook = "../install-nifi.yml"
+    ansible.limit = "all"
+    ansible.config_file = "../ansible.cfg"  # Path to your ansible.cfg
+  end
+end

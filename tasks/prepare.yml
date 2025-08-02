@@ -1,4 +1,5 @@
 ---
+
 - name: Create NiFi group
   group:
     name: "{{ nifi_group }}"
