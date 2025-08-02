@@ -39,7 +39,7 @@ nifi_properties:
   nifi.content.repository.directory.default: "{{ nifi_config_dirs.external_config }}/content_repository"
   nifi.provenance.repository.directory.default: "{{ nifi_config_dirs.external_config }}/provenance_repository"
   nifi.security.user.login.identity.provider: single-user-provider
-  nifi.web.https.host: 0.0.0.0 # Not for production tho
+  nifi.web.https.host: "0.0.0.0"  # Default to HTTP for development
 
 
 # Zookeeper configuration

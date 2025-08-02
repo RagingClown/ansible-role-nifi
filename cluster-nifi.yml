@@ -1,0 +1,57 @@
+---
+- hosts: nifi_servers
+  become: yes
+  roles:
+    - ./
+  vars:
+    nifi_zookeeper_cluster: true
+    nifi_properties:
+      # Basic web configuration - HTTP for simplicity in development
+      nifi.web.http.host: "0.0.0.0"
+      nifi.web.http.port: "8080"
+      nifi.web.https.host: ""
+      nifi.web.https.port: ""
+      nifi.remote.input.host: "{{ ansible_fqdn }}"
+      nifi.remote.input.socket.port: 10000
+      nifi.remote.input.secure: false
+      nifi.zookeeper.auth.type: default
+
+
+      
+      # Cluster configuration
+      nifi.cluster.is.node: true
+      nifi.cluster.node.address: "{{ ansible_fqdn }}"
+      nifi.cluster.node.protocol.port: 11443
+      nifi.cluster.flow.election.max.candidates: 3
+      nifi.cluster.load.balance.host: "{{ ansible_fqdn }}"
+      nifi.cluster.load.balance.port: 6342
+      nifi.cluster.protocol.is.secure: false
+      
+      # Embedded ZooKeeper configuration
+      nifi.state.management.embedded.zookeeper.start: true
+      nifi.zookeeper.connect.string: "nifinode1:2181,nifinode2:2181,nifinode3:2181"
+      
+      # CRITICAL: Shared sensitive properties key for cluster (dummy for dev)
+      nifi.sensitive.props.key: "JAPvfDYacGJ42qBTvFfuRjRbFfPSdNNk"
+
+      
+    login_identity_providers:
+      /loginIdentityProviders/provider/identifier: single-user-provider
+      /loginIdentityProviders/provider/class: org.apache.nifi.authentication.single.user.SingleUserLoginIdentityProvider
+
+    authorizers:
+      authorizer:
+        /authorizers/authorizer/identifier: single-user-authorizer
+        /authorizers/authorizer/class: org.apache.nifi.authorization.single.user.SingleUserAuthorizer
+        
+    state_management:
+      /stateManagement/cluster-provider/property[@name="Connect String"]: "nifinode1:2181,nifinode2:2181,nifinode3:2181"
+      
+    # ZooKeeper myid based on node position in cluster
+    zookeeper_myid: "{{ groups['nifi_servers'].index(inventory_hostname) + 1 }}"
+    
+    zookeeper:
+      clientAddress: "0.0.0.0"
+      server.1: "nifinode1:2888:3888;2181"
+      server.2: "nifinode2:2888:3888;2181"
+      server.3: "nifinode3:2888:3888;2181"
