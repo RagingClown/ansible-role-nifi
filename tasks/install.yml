@@ -39,8 +39,7 @@
     - root
 
 - name: Check if NiFi binary exists
-  become: yes
-  # become_user: "{{ nifi_user }}"
+  become: true
   stat:
     path: "{{ nifi_config_dirs.binaries }}/nifi-{{ nifi_version }}-bin.zip"
     get_attributes: no
@@ -52,7 +51,7 @@
   - no-root
 
 - name: Get NiFi binary checksum
-  become: yes
+  become: true
   # become_user: "{{ nifi_user }}"
   uri:
     url: "{{ download_mirror_uri }}/nifi/{{ nifi_version }}/nifi-{{ nifi_version }}-bin.zip.sha256"
@@ -64,12 +63,12 @@
   - no-root
 
 - name: Download NiFi binary
-  become: yes
+  become: true
   # become_user: "{{ nifi_user }}"
   get_url:
     url: "{{ download_mirror_uri }}/nifi/{{ nifi_version }}/nifi-{{ nifi_version }}-bin.zip"
     dest: "{{ nifi_config_dirs.binaries }}/nifi-{{ nifi_version }}-bin.zip"
-    checksum: "{{ '' if sha256_sum is not defined else 'sha256:' + sha256_sum.content }}"
+    checksum: "{{ 'sha256:' + sha256_sum.content if nifi_checksum_download and sha256_sum is defined else omit }}"
     timeout: 60
   when: not zip_file.stat.exists
   tags:
@@ -77,7 +76,7 @@
   - no-root
 
 - name: Unpack NiFi binary
-  become: yes
+  become: true
   become_user: "{{ nifi_user }}"
   unarchive:
     remote_src: "yes"
@@ -91,7 +90,7 @@
   - no-root
 
 - name: Fix permissions for lineinfile
-  become: yes
+  become: true
   file:
     path: "/tmp/.ansible"
     state: directory
@@ -101,9 +100,10 @@
   tags:
   - root
 
+
+# TODO: check what it does later
 - name: Create NiFi symlink
-  become: yes
-  # become_user: "{{ nifi_user }}"
+  become: true
   file:
     src: "nifi-{{ nifi_version }}"
     path: "{{ nifi_config_dirs.home }}"

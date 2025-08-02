@@ -8,6 +8,19 @@
 # Local History for Visual Studio Code
 .history/
 
+# Vagrant
+.vagrant/
+vagrant/.vagrant/
+*.box
+vagrant/ubuntu-*
+vagrant/.vagrant.d/
+
+# Ansible
+.ansible_cache/
+*.retry
+ansible.log
+*.tmp
+
 # Other
 **/.cache/*
 .DS_Store

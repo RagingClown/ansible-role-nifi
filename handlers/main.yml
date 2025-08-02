@@ -1,8 +1,9 @@
 ---
 - name: restart_nifi
-  become: yes
-  become_user: "{{ nifi_user }}"
-  command: sudo systemctl restart nifi
+  become: true
+  systemd:
+    name: nifi
+    state: restarted
+    daemon_reload: yes
   tags:
   - root
-  - no-root

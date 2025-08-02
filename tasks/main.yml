@@ -1,6 +1,6 @@
 ---
 - name: Prepare system
-  become: yes
+  become: true
   import_tasks: prepare.yml
   tags:
   - root
@@ -9,14 +9,14 @@
   import_tasks: install.yml
 
 - name: Customize NiFi
-  become: yes
+  become: true
   import_tasks: customize.yml
   tags:
   - root
   - no-root
 
 - name: Add NiFi as system service
-  become: yes
+  become: true
   import_tasks: systemd.yml
   tags:
   - root

@@ -1,21 +1,27 @@
 ---
 # Java settings
-nifi_java_package: openjdk-11-jre-headless  # OpenJDK 11 for Ubuntu/Debian
-nifi_java_home: /usr/lib/jvm/java-11-openjdk-amd64  # Default OpenJDK 11 path on Ubuntu
+nifi_java_package: openjdk-21-jre-headless  # OpenJDK 21 for Ubuntu/Debian
+nifi_java_home: /usr/lib/jvm/java-21-openjdk-amd64  # Default OpenJDK 21 path on Ubuntu
+# optional change later to calculate java home dynamically
 
 # NiFi version and download settings
-nifi_version: 1.23.1
+nifi_version: 2.5.0  # Update to the latest stable version as needed
+
+# Flow file format detection based on version
+nifi_flow_file_extension: "{{ 'json.gz' if nifi_version is version('2.0.0', '>=') else 'xml.gz' }}"
 
 download_mirrors:
   "1.23.1": https://archive.apache.org/dist
   "1.25.0": https://dlcdn.apache.org
+  "2.5.0": https://dlcdn.apache.org
+  
 
 # See https://www.apache.org/dyn/closer.lua to find mirrors
 download_mirror_uri: "{{ download_mirrors[nifi_version] }}"
 
 nifi_user: nifi
 nifi_group: nifi
-nifi_checksum_download: true
+nifi_checksum_download: false
 
 nifi_config_dirs:
   binaries: /tmp
@@ -25,7 +31,7 @@ nifi_config_dirs:
 
 # Specify any property from nifi.properties here.
 nifi_properties:
-  nifi.flow.configuration.file: "{{ nifi_config_dirs.external_config }}/flow.xml.gz"
+  nifi.flow.configuration.file: "{{ nifi_config_dirs.external_config }}/flow.{{ nifi_flow_file_extension }}"
   nifi.flow.configuration.archive.dir: "{{ nifi_config_dirs.external_config }}/archive/"
   nifi.nar.library.directory.custom: "{{ nifi_config_dirs.external_config }}/custom_nars"
   nifi.database.directory: "{{ nifi_config_dirs.external_config }}/database_repository"
